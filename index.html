@@ -1,483 +1,515 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kto to powiedział? — Gra Towarzyska</title>
-  <!-- Google Fonts: Plus Jakarta Sans & Poppins -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kto to powiedział?</title>
   <style>
     :root {
-      --bg-dark: #0f0a1e;
-      --accent-purple: #8b5cf6;
-      --accent-pink: #ec4899;
-      --accent-amber: #f59e0b;
+      --bg: #0b0f19;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f5f8;
+      --muted: #a7b0c0;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-dark);
-      background-image:
-        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.25) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.2) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.12) 0px, transparent 50%);
-      background-attachment: fixed;
-      color: #f8fafc;
+      margin: 0;
       min-height: 100vh;
-      overflow-x: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(124, 92, 255, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.18), transparent 40%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 64px;
     }
-
-    h1, h2, h3, .font-display {
-      font-family: 'Poppins', sans-serif;
+    .app { width: 100%; max-width: 720px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-
-    /* Glassmorphism Cards */
-    .glass-card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: -0.02em; }
+    .controls-top { display: flex; gap: 8px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
-
-    .glass-input {
-      background: rgba(15, 10, 30, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      transition: all 0.2s ease;
-    }
-
-    .glass-input:focus {
-      outline: none;
-      border-color: #a78bfa;
-      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
-    }
-
-    /* Primary Gradient Button */
-    .btn-primary {
-      background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
-      box-shadow: 0 8px 25px -5px rgba(236, 72, 153, 0.45);
-      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 30px -5px rgba(236, 72, 153, 0.6);
-    }
-
-    .btn-primary:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      filter: grayscale(0.4);
-    }
-
-    /* Animations */
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(16px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .animate-screen {
-      animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.6); }
-      70% { box-shadow: 0 0 0 14px rgba(236, 72, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
-    }
-
-    .speaking-pulse {
-      animation: pulseRing 1.5s infinite;
-    }
-
-    @keyframes revealPop {
-      0% { transform: scale(0.7) rotate(-3deg); opacity: 0; }
-      60% { transform: scale(1.06) rotate(1deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-
-    .animate-reveal {
-      animation: revealPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* Confetti Canvas */
-    #confetti-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    input, textarea, select {
       width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent-2); }
+    .row input { flex: 1 1 220px; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.2); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .primary { background: linear-gradient(135deg, var(--accent), #5b8cff); }
+    .primary:hover:not(:disabled) { background: linear-gradient(135deg, #8b6eff, #6d9bff); }
+    .ok { background: rgba(34, 197, 94, 0.22); border: 1px solid rgba(34, 197, 94, 0.45); }
+    .danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); padding: 6px 10px; font-size: 0.85rem; }
+    .players {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+    }
+    .muted { color: var(--muted); font-size: 0.94rem; }
+    .quote-box {
+      margin: 18px 0;
+      padding: 24px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      font-size: clamp(1.25rem, 3.5vw, 1.8rem);
+      line-height: 1.4;
+      text-align: center;
+    }
+    .timer-wrap {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+    .timer-bar {
       height: 100%;
-      pointer-events: none;
-      z-index: 50;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--warn), var(--danger));
+      transition: width 0.2s linear;
     }
-
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
+    .grid-votes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
     }
-    ::-webkit-scrollbar-track {
-      background: rgba(255,255,255,0.03);
+    .vote-btn.selected {
+      outline: 2px solid var(--accent-2);
+      background: rgba(34, 211, 238, 0.2);
     }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(139, 92, 246, 0.4);
-      border-radius: 9999px;
+    .scores {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
     }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .hidden { display: none; }
+    .msg { color: #fca5a5; min-height: 22px; margin-top: 8px; font-size: 0.92rem; }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
-
-  <!-- Confetti Canvas for Finale -->
-  <canvas id="confetti-canvas"></canvas>
-
-  <!-- Toast / Message Box (zamiast alert) -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
-
-  <!-- Górny pasek nawigacji -->
-  <header class="w-full max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between z-20">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center shadow-lg text-lg">
-        🎤
+<body>
+  <div class="app">
+    <header>
+      <h1>Kto to powiedział?</h1>
+      <div class="controls-top">
+        <button type="button" id="btnMute">Lektor: WŁ</button>
+        <button type="button" id="btnReset">Nowa gra</button>
       </div>
-      <div>
-        <h1 class="font-display font-bold text-lg leading-tight tracking-tight text-white">Kto to powiedział?</h1>
-        <p class="text-[11px] text-slate-400 font-medium">Edycja Imprezowa • Lektor PL</p>
+    </header>
+
+    <!-- 1. Lobby -->
+    <section class="card" id="screenLobby">
+      <h2>1. Dodaj graczy (min. 3)</h2>
+      <div class="row">
+        <input id="playerInput" type="text" maxlength="24" placeholder="Wpisz imię gracza..." autocomplete="off" />
+        <button type="button" class="primary" id="btnAddPlayer">Dodaj gracza</button>
       </div>
-    </div>
+      <div class="msg" id="lobbyMsg"></div>
+      <div class="players" id="playersList"></div>
 
-    <div class="flex items-center gap-2">
-      <!-- Przełącznik wyciszenia lektora -->
-      <button id="toggle-sound-btn" onclick="toggleSound()" title="Włącz/Wyłącz lektora"
-        class="p-2.5 rounded-xl glass-card hover:bg-white/10 transition flex items-center justify-center text-amber-400 active:scale-95">
-        <span id="sound-icon" class="text-lg">🔊</span>
-      </button>
-
-      <!-- Przycisk tabeli wyników (widoczny w trakcie gry) -->
-      <button id="open-scores-btn" onclick="toggleScoreModal(true)"
-        class="hidden px-3 py-2 rounded-xl glass-card hover:bg-white/10 transition items-center gap-1.5 text-sm font-semibold text-violet-300 active:scale-95">
-        <span>🏆</span>
-        <span class="hidden sm:inline">Wyniki</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Główny kontener gry -->
-  <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-4 flex flex-col justify-center">
-
-    <!-- ==========================================
-         EKRAN 1: KONFIGURACJA GRACZY
-         ========================================== -->
-    <section id="screen-setup" class="animate-screen space-y-5">
-      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-300 text-xs font-semibold">
-          ✨ Pass & Play + Web Speech API
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-white">Kto rzucił ten tekst?</h2>
-        <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto">
-          Dodajcie imiona graczy, wpiszcie po cichu swoje cytaty lub wymówki, a nasz lektor odczyta je na głos. Kto zgadnie autora?
-        </p>
-
-        <!-- Formularz dodawania gracza -->
-        <form onsubmit="addPlayer(event)" class="flex gap-2 mt-4">
-          <input id="player-name-input" type="text" maxlength="20" placeholder="Wpisz imię gracza..."
-            class="glass-input flex-1 rounded-2xl px-4 py-3.5 text-white placeholder-slate-400 font-medium text-base" autocomplete="off" />
-          <button type="submit"
-            class="px-5 py-3.5 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-bold transition shadow-lg active:scale-95 shrink-0">
-            Dodaj
-          </button>
-        </form>
-
-        <!-- Lista graczy -->
-        <div class="pt-2">
-          <div class="flex items-center justify-between text-xs text-slate-400 mb-2 px-1">
-            <span>Gracze (<span id="player-count">0</span>)</span>
-            <span>Minimum 2 graczy (zalecane 3+)</span>
-          </div>
-          <div id="players-list" class="flex flex-wrap gap-2 min-h-[52px] p-3 rounded-2xl bg-black/20 border border-white/5 items-center justify-center">
-            <span class="text-slate-500 text-sm italic">Dodaj pierwszego gracza powyżej...</span>
-          </div>
-        </div>
-
-        <!-- Ile cytatów na osobę -->
-        <div class="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 text-left">
-          <div>
-            <p class="text-sm font-semibold text-white">Liczba cytatów na gracza</p>
-            <p class="text-xs text-slate-400">Im więcej haseł, tym dłuższa impreza</p>
-          </div>
-          <div class="flex items-center bg-black/30 rounded-xl p-1 border border-white/10">
-            <button type="button" onclick="setQuotesPerPlayer(1)" id="qpp-1"
-              class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition bg-violet-600 text-white">1</button>
-            <button type="button" onclick="setQuotesPerPlayer(2)" id="qpp-2"
-              class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition text-slate-400 hover:text-white">2</button>
-          </div>
-        </div>
-
-        <button id="start-quotes-btn" onclick="startQuotePhase()" disabled
-          class="btn-primary w-full py-4 rounded-2xl text-white font-bold text-lg flex items-center justify-center gap-2 mt-2">
-          <span>Przejdź do wpisywania cytatów</span>
-          <span>→</span>
-        </button>
+      <div class="row" style="align-items: center; justify-content: space-between;">
+        <label class="muted" style="display:flex; gap:10px; align-items:center;">
+          Cytatów na osobę:
+          <select id="quotesPerPlayer" style="width:auto;">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+        <button type="button" class="ok" id="btnStartEntry" disabled>Przejdź do wpisywania</button>
       </div>
     </section>
 
-    <!-- ==========================================
-         EKRAN 2A: ZASŁONA (PODAJ TELEFON)
-         ========================================== -->
-    <section id="screen-pass" class="hidden animate-screen">
-      <div class="glass-card rounded-3xl p-8 text-center space-y-6">
-        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-pink-500 flex items-center justify-center text-4xl shadow-xl">
-          🤫
-        </div>
-        <div class="space-y-2">
-          <p class="text-sm font-semibold uppercase tracking-wider text-amber-400">Tajna faza wpisywania</p>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white">Podaj telefon do:</h2>
-          <p id="pass-player-name" class="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-violet-400 via-pink-400 to-amber-300 bg-clip-text text-transparent pt-1">
-            Gracz
-          </p>
-        </div>
-        <p class="text-slate-400 text-sm max-w-xs mx-auto">
-          Pozostali gracze nie patrzą w ekran! Kliknij przycisk poniżej, gdy będziesz gotowy/a.
-        </p>
-        <button onclick="openPlayerQuoteForm()"
-          class="btn-primary w-full py-4 rounded-2xl text-white font-bold text-lg">
-          Jestem gotowy/a
-        </button>
-        <p class="text-xs text-slate-500" id="pass-progress">Gracz 1 z 3</p>
+    <!-- 2. Zasłona podania telefonu -->
+    <section class="card hidden" id="screenHandoff">
+      <p class="muted">Pass &amp; Play</p>
+      <h2 id="handoffTitle">Podaj urządzenie</h2>
+      <p class="muted" id="handoffDesc">Tylko ta osoba powinna patrzeć na ekran.</p>
+      <button type="button" class="primary" id="btnRevealEntry">Odkryj ekran</button>
+    </section>
+
+    <!-- 3. Wpisywanie cytatów -->
+    <section class="card hidden" id="screenEntry">
+      <h2 id="entryTitle">Wpisz cytat</h2>
+      <p class="muted" id="entrySubtitle"></p>
+      <textarea id="quoteInput" rows="3" maxlength="220" placeholder="Np. „To nie ja nacisnąłem ten przycisk...”"></textarea>
+      <div class="msg" id="entryMsg"></div>
+      <div class="row" style="margin-top: 12px;">
+        <button type="button" class="primary" id="btnSaveQuote">Zapisz i ukryj</button>
       </div>
     </section>
 
-    <!-- ==========================================
-         EKRAN 2B: WPISYWANIE CYTATÓW
-         ========================================== -->
-    <section id="screen-quote-input" class="hidden animate-screen">
-      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-xs font-semibold text-pink-400 uppercase tracking-wider">Twoja kolej</p>
-            <h2 id="input-player-name" class="text-2xl font-bold text-white">Gracz</h2>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-slate-300">🔒 Tajne</span>
-        </div>
-
-        <p class="text-sm text-slate-300">
-          Wpisz krótki, zabawny tekst, dziwną wymówkę albo coś, co brzmi jak wyrwane z kontekstu.
-        </p>
-
-        <div id="quote-inputs-container" class="space-y-4">
-          <!-- Generowane dynamicznie przez JS -->
-        </div>
-
-        <button onclick="savePlayerQuotes()"
-          class="btn-primary w-full py-4 rounded-2xl text-white font-bold text-lg flex items-center justify-center gap-2">
-          <span id="save-quote-btn-text">Zapisz i przekaż dalej</span>
-          <span>🔒</span>
-        </button>
+    <!-- 4. Runda: czytanie, timer, głosowanie -->
+    <section class="card hidden" id="screenRound">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <span class="muted" id="roundCounter">Runda 1 / 1</span>
+        <button type="button" id="btnReplaySpeech">Przeczytaj ponownie</button>
+      </div>
+      <div class="quote-box" id="roundQuote">...</div>
+      <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
+      <p class="muted" id="voterPrompt">Głosuje: ...</p>
+      <div class="grid-votes" id="votesGrid"></div>
+      <div class="row" style="margin-top: 14px; justify-content: space-between;">
+        <button type="button" class="primary" id="btnConfirmVote" disabled>Zatwierdź głos</button>
+        <button type="button" class="ok hidden" id="btnRevealAuthor">Odsłoń autora</button>
+      </div>
+      <div id="revealBox" class="hidden" style="margin-top: 16px;">
+        <h3 id="authorText" style="margin: 0 0 8px;"></h3>
+        <p class="muted" id="pointsSummary"></p>
+        <button type="button" class="primary" id="btnNextRound">Następna runda</button>
       </div>
     </section>
 
-    <!-- ==========================================
-         EKRAN 3: ROZGRYWKA (RUNDA)
-         ========================================== -->
-    <section id="screen-game" class="hidden animate-screen space-y-4">
-      <!-- Pasek postępu i timer -->
-      <div class="flex items-center justify-between px-1">
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1 rounded-full glass-card text-xs font-bold text-violet-300">
-            Runda <span id="round-current">1</span> / <span id="round-total">6</span>
-          </span>
-        </div>
-        <!-- Kontrolka timera -->
-        <div class="flex items-center gap-2">
-          <button onclick="toggleTimer()" id="timer-btn"
-            class="px-3 py-1 rounded-full glass-card hover:bg-white/10 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition active:scale-95">
-            <span>⏱️</span>
-            <span id="timer-display">20s</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Karta z cytatem -->
-      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
-        <!-- Pasek czasu na górze karty -->
-        <div class="absolute top-0 left-0 w-full h-1.5 bg-white/5">
-          <div id="timer-bar" class="h-full bg-gradient-to-r from-violet-500 via-pink-500 to-amber-400 transition-all duration-1000 ease-linear" style="width: 100%"></div>
-        </div>
-
-        <div class="text-5xl text-violet-500/30 font-serif leading-none select-none mb-2">“</div>
-        <p id="current-quote-text" class="text-2xl sm:text-3xl font-bold text-white leading-snug tracking-tight px-2">
-          Ładowanie cytatu...
-        </p>
-        <div class="text-5xl text-violet-500/30 font-serif leading-none select-none mt-2 rotate-180">“</div>
-
-        <!-- Przycisk lektora -->
-        <div class="mt-5 flex items-center justify-center gap-3">
-          <button id="replay-speech-btn" onclick="speakCurrentQuote()"
-            class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-sm font-semibold text-white flex items-center gap-2 transition active:scale-95">
-            <span>🔊</span>
-            <span>Przeczytaj ponownie</span>
-          </button>
-        </div>
-
-        <!-- Sekcja ujawnionego autora (ukryta przed odsłonięciem) -->
-        <div id="author-reveal-box" class="hidden mt-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-violet-500/20 border border-amber-400/40 animate-reveal">
-          <p class="text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">Prawdziwy autor cytatu:</p>
-          <p id="revealed-author-name" class="text-3xl font-extrabold text-white">Imię</p>
-          <p id="round-points-summary" class="text-xs sm:text-sm text-slate-200 mt-2 font-medium"></p>
-        </div>
-      </div>
-
-      <!-- Sekcja Głosowania -->
-      <div id="voting-section" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="font-bold text-white text-base">Kto to powiedział? (Głosowanie)</h3>
-            <p class="text-xs text-slate-400">Wybierz dla każdego gracza, kogo typuje jako autora.</p>
-          </div>
-          <span id="votes-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-slate-300">0/0</span>
-        </div>
-
-        <div id="voting-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-1">
-          <!-- Generowane dynamicznie -->
-        </div>
-
-        <button id="reveal-btn" onclick="revealAuthorAndScore()"
-          class="btn-primary w-full py-4 rounded-2xl text-white font-bold text-lg shadow-lg">
-          👀 Pokaż autora i przyznaj punkty
-        </button>
-      </div>
-
-      <!-- Przycisk Następna runda (po odsłonięciu) -->
-      <div id="next-round-section" class="hidden">
-        <button onclick="nextRound()"
-          class="btn-primary w-full py-4 rounded-2xl text-white font-bold text-lg flex items-center justify-center gap-2">
-          <span id="next-round-btn-text">Następna runda</span>
-          <span>→</span>
-        </button>
-      </div>
+    <!-- 5. Finał -->
+    <section class="card hidden" id="screenEnd">
+      <h2>Koniec gry!</h2>
+      <h3 id="winnerText" style="margin-top: 6px;"></h3>
+      <div class="scores" id="finalScores"></div>
     </section>
-
-    <!-- ==========================================
-         EKRAN 4: PODSUMOWANIE / PODIUM
-         ========================================== -->
-    <section id="screen-results" class="hidden animate-screen">
-      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-6">
-        <div class="space-y-1">
-          <span class="text-4xl">🏆</span>
-          <h2 class="text-3xl font-extrabold text-white">Koniec gry!</h2>
-          <p class="text-sm text-slate-300">Oto wyniki dzisiejszego przesłuchania</p>
-        </div>
-
-        <!-- Lista rankingowa -->
-        <div id="final-ranking-list" class="space-y-2.5 text-left">
-          <!-- Generowane dynamicznie -->
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3 pt-2">
-          <button onclick="restartSamePlayers()"
-            class="btn-primary flex-1 py-3.5 rounded-2xl text-white font-bold text-base">
-            🔄 Nowe hasła (ci sami gracze)
-          </button>
-          <button onclick="resetFullGame()"
-            class="flex-1 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-base transition active:scale-95">
-            ✨ Nowa gra
-          </button>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal: Tabela wyników w trakcie gry -->
-  <div id="score-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-3xl p-6 w-full max-w-sm space-y-4 animate-screen">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-bold text-white flex items-center gap-2">🏆 Aktualne wyniki</h3>
-        <button onclick="toggleScoreModal(false)" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white">✕</button>
-      </div>
-      <div id="modal-scores-list" class="space-y-2">
-        <!-- Generowane dynamicznie -->
-      </div>
-      <button onclick="toggleScoreModal(false)" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold text-white">
-        Wróć do gry
-      </button>
-    </div>
   </div>
 
   <script>
-    // ==========================================
-    // STAN GRY
-    // ==========================================
     const state = {
-      players: [], // { id, name, score }
+      players: [],
+      scores: {},
       quotesPerPlayer: 1,
-      currentPlayerInputIndex: 0,
-      quotesPool: [], // { text, authorId, authorName }
-      currentRoundIndex: 0,
-      votes: {}, // voterId -> targetAuthorId
-      soundEnabled: true,
-      timerSeconds: 20,
-      timerRemaining: 20,
-      timerInterval: null,
-      timerRunning: false,
-      roundRevealed: false,
-      plVoice: null
+      entryPlayerIdx: 0,
+      entryQuoteIdx: 0,
+      quotes: [],
+      roundIdx: 0,
+      voterIdx: 0,
+      votes: {},
+      muted: false,
+      timerId: null
     };
 
-    // ==========================================
-    // INICJALIZACJA GŁOSU (WEB SPEECH API)
-    // ==========================================
-    function loadVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const voices = window.speechSynthesis.getVoices();
-      // Szukamy najlepszego polskiego głosu
-      state.plVoice = voices.find(v => v.lang === 'pl-PL') ||
-                      voices.find(v => v.lang.startsWith('pl')) ||
-                      null;
+    const $ = (id) => document.getElementById(id);
+
+    function speak(text, onEnd) {
+      if (!("speechSynthesis" in window) || state.muted) {
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "pl-PL";
+      u.rate = 1.0;
+      u.onend = () => { if (onEnd) onEnd(); };
+      u.onerror = () => { if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(u);
     }
 
-    if ('speechSynthesis' in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
+    function showScreen(id) {
+      ["screenLobby", "screenHandoff", "screenEntry", "screenRound", "screenEnd"].forEach((s) => {
+        $(s).classList.toggle("hidden", s !== id);
+      });
     }
 
-    function speakText(text, onEndCallback = null) {
-      if (!state.soundEnabled || !('speechSynthesis' in window)) {
-        if (onEndCallback) onEndCallback();
+    function renderPlayers() {
+      const list = $("playersList");
+      list.innerHTML = "";
+      state.players.forEach((name, idx) => {
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.textContent = name + " ";
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "danger";
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          state.players.splice(idx, 1);
+          renderPlayers();
+        });
+        pill.appendChild(del);
+        list.appendChild(pill);
+      });
+      $("btnStartEntry").disabled = state.players.length < 3;
+    }
+
+    function addPlayer() {
+      const input = $("playerInput");
+      const name = input.value.trim();
+      $("lobbyMsg").textContent = "";
+      if (!name) {
+        $("lobbyMsg").textContent = "Wpisz najpierw imię.";
+        return;
+      }
+      if (state.players.some((p) => p.toLowerCase() === name.toLowerCase())) {
+        $("lobbyMsg").textContent = "Taki gracz już jest na liście.";
+        return;
+      }
+      state.players.push(name);
+      state.scores[name] = 0;
+      input.value = "";
+      input.focus();
+      renderPlayers();
+    }
+
+    function startEntryFlow() {
+      state.quotesPerPlayer = Number($("quotesPerPlayer").value);
+      state.entryPlayerIdx = 0;
+      state.entryQuoteIdx = 0;
+      state.quotes = [];
+      prepareHandoff();
+    }
+
+    function prepareHandoff() {
+      const player = state.players[state.entryPlayerIdx];
+      $("handoffTitle").textContent = `Podaj telefon: ${player}`;
+      $("handoffDesc").textContent = `Cytat ${state.entryQuoteIdx + 1} z ${state.quotesPerPlayer}.`;
+      showScreen("screenHandoff");
+    }
+
+    function revealEntry() {
+      const player = state.players[state.entryPlayerIdx];
+      $("entryTitle").textContent = `${player} — wpisz swój cytat`;
+      $("entrySubtitle").textContent = `Cytat ${state.entryQuoteIdx + 1} z ${state.quotesPerPlayer}`;
+      $("quoteInput").value = "";
+      $("entryMsg").textContent = "";
+      showScreen("screenEntry");
+      $("quoteInput").focus();
+    }
+
+    function saveQuote() {
+      const text = $("quoteInput").value.trim();
+      if (text.length < 2) {
+        $("entryMsg").textContent = "Wpisz trochę dłuższy tekst.";
+        return;
+      }
+      state.quotes.push({ author: state.players[state.entryPlayerIdx], text });
+      state.entryQuoteIdx++;
+      if (state.entryQuoteIdx >= state.quotesPerPlayer) {
+        state.entryQuoteIdx = 0;
+        state.entryPlayerIdx++;
+      }
+      if (state.entryPlayerIdx < state.players.length) {
+        prepareHandoff();
+      } else {
+        shuffleQuotes();
+        state.roundIdx = 0;
+        startRound();
+      }
+    }
+
+    function shuffleQuotes() {
+      for (let i = state.quotes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.quotes[i], state.quotes[j]] = [state.quotes[j], state.quotes[i]];
+      }
+    }
+
+    function startTimer(seconds = 20) {
+      clearInterval(state.timerId);
+      const start = Date.now();
+      const total = seconds * 1000;
+      $("timerBar").style.width = "100%";
+      state.timerId = setInterval(() => {
+        const left = Math.max(0, 1 - (Date.now() - start) / total);
+        $("timerBar").style.width = (left * 100) + "%";
+        if (left <= 0) clearInterval(state.timerId);
+      }, 100);
+    }
+
+    function startRound() {
+      clearInterval(state.timerId);
+      $("timerBar").style.width = "100%";
+      $("revealBox").classList.add("hidden");
+      $("btnRevealAuthor").classList.add("hidden");
+      $("btnConfirmVote").classList.remove("hidden");
+
+      const item = state.quotes[state.roundIdx];
+      $("roundCounter").textContent = `Runda ${state.roundIdx + 1} / ${state.quotes.length}`;
+      $("roundQuote").textContent = `„${item.text}”`;
+      state.votes = {};
+      state.voterIdx = 0;
+      renderVotes();
+      showScreen("screenRound");
+
+      speak(`Cytat: ${item.text}`, () => startTimer(20));
+    }
+
+    function renderVotes() {
+      const voter = state.players[state.voterIdx];
+      const allVoted = state.voterIdx >= state.players.length;
+      const grid = $("votesGrid");
+      grid.innerHTML = "";
+
+      if (allVoted) {
+        $("voterPrompt").textContent = "Wszyscy zagłosowali.";
+        $("btnConfirmVote").classList.add("hidden");
+        $("btnRevealAuthor").classList.remove("hidden");
         return;
       }
 
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'pl-PL';
-      if (state.plVoice) utterance.voice = state.plVoice;
-      utterance.rate = 0.95; // Lekko spokojniejsze, wyraźne tempo
-      utterance.pitch = 1.0;
+      $("voterPrompt").textContent = `Głosuje: ${voter} (nie patrz na poprzednie typy)`;
+      let picked = null;
+      $("btnConfirmVote").disabled = true;
 
-      const btn = document.getElementById('replay-speech-btn');
-      utterance.onstart = () => {
-        if (btn) btn.classList.add('speaking-pulse', 'bg-pink-500/30', 'border-pink-400/50');
+      state.players.forEach((candidate) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "vote-btn";
+        btn.textContent = candidate;
+        btn.addEventListener("click", () => {
+          picked = candidate;
+          grid.querySelectorAll(".vote-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          $("btnConfirmVote").disabled = false;
+        });
+        grid.appendChild(btn);
+      });
+
+      $("btnConfirmVote").onclick = () => {
+        if (!picked) return;
+        state.votes[voter] = picked;
+        state.voterIdx++;
+        renderVotes();
       };
-      utterance.onend = () => {
-        if (btn) btn.classList.remove('speaking-pulse', 'bg-pink-500/30', 'border-pink-400/50');
-        if (onEndCallback) onEndCallback();
-      };
-      utterance.oner
+    }
+
+    function revealAuthor() {
+      clearInterval(state.timerId);
+      const item = state.quotes[state.roundIdx];
+      let correctCount = 0;
+      const summary = [];
+
+      for (const voter of state.players) {
+        const pick = state.votes[voter];
+        if (pick === item.author) {
+          state.scores[voter] = (state.scores[voter] || 0) + 1;
+          correctCount++;
+          summary.push(`${voter} (+1)`);
+        }
+      }
+
+      let bonusText = "";
+      if (correctCount === 0) {
+        state.scores[item.author] = (state.scores[item.author] || 0) + 1;
+        bonusText = ` Nikt nie zgadł — bonus +1 pkt dla autora!`;
+      }
+
+      $("authorText").textContent = `Autor: ${item.author}`;
+      $("pointsSummary").textContent =
+        (summary.length ? `Zgadli: ${summary.join(", ")}.` : "Nikt nie trafił.") + bonusText;
+      $("revealBox").classList.remove("hidden");
+      $("btnRevealAuthor").classList.add("hidden");
+
+      speak(`Autor to ${item.author}.`);
+    }
+
+    function nextRound() {
+      state.roundIdx++;
+      if (state.roundIdx < state.quotes.length) {
+        startRound();
+      } else {
+        showEnd();
+      }
+    }
+
+    function showEnd() {
+      const sorted = [...state.players].sort((a, b) => (state.scores[b] || 0) - (state.scores[a] || 0));
+      const winner = sorted[0];
+      $("winnerText").textContent = `Wygrywa: ${winner} (${state.scores[winner] || 0} pkt)`;
+      const box = $("finalScores");
+      box.innerHTML = "";
+      sorted.forEach((p, i) => {
+        const row = document.createElement("div");
+        row.className = "score-row";
+        row.textContent = `${i + 1}. ${p}`;
+        const pts = document.createElement("strong");
+        pts.textContent = `${state.scores[p] || 0} pkt`;
+        row.appendChild(pts);
+        box.appendChild(row);
+      });
+      showScreen("screenEnd");
+      speak(`Koniec gry. Wygrywa ${winner}.`);
+    }
+
+    $("btnAddPlayer").addEventListener("click", addPlayer);
+    $("playerInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addPlayer();
+    });
+    $("btnStartEntry").addEventListener("click", startEntryFlow);
+    $("btnRevealEntry").addEventListener("click", revealEntry);
+    $("btnSaveQuote").addEventListener("click", saveQuote);
+    $("btnConfirmVote").addEventListener("click", () => {});
+    $("btnRevealAuthor").addEventListener("click", revealAuthor);
+    $("btnNextRound").addEventListener("click", nextRound);
+    $("btnReplaySpeech").addEventListener("click", () => {
+      const item = state.quotes[state.roundIdx];
+      if (item) speak(item.text);
+    });
+    $("btnMute").addEventListener("click", () => {
+      state.muted = !state.muted;
+      $("btnMute").textContent = state.muted ? "Lektor: WYŁ" : "Lektor: WŁ";
+      if (state.muted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+    $("btnReset").addEventListener("click", () => {
+      clearInterval(state.timerId);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.players = [];
+      state.scores = {};
+      state.quotes = [];
+      renderPlayers();
+      showScreen("screenLobby");
+    });
+  </script>
+</body>
+</html>
