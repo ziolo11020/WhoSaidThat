@@ -382,7 +382,7 @@
       renderVotes();
       showScreen("screenRound");
 
-      speak(`Cytat: ${item.text}`, () => startTimer(20));
+      speak(item.text, () => startTimer(10));
     }
 
     function renderVotes() {
