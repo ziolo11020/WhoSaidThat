@@ -50,6 +50,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
     .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
     input, textarea, select {
       width: 100%;
       background: rgba(0, 0, 0, 0.35);
@@ -102,7 +103,7 @@
       border-radius: 16px;
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border);
-      font-size: clamp(1.25rem, 3.5vw, 1.8rem);
+      font-size: clamp(1.2rem, 3.2vw, 1.65rem);
       line-height: 1.4;
       text-align: center;
     }
@@ -167,7 +168,7 @@
 
       <div class="row" style="align-items: center; justify-content: space-between;">
         <label class="muted" style="display:flex; gap:10px; align-items:center;">
-          Cytatów na osobę:
+          Haseł na osobę:
           <select id="quotesPerPlayer" style="width:auto;">
             <option value="1" selected>1</option>
             <option value="2">2</option>
@@ -185,11 +186,21 @@
       <button type="button" class="primary" id="btnRevealEntry">Odkryj ekran</button>
     </section>
 
-    <!-- 3. Wpisywanie cytatów -->
+    <!-- 3. Wpisywanie haseł + wybór autora -->
     <section class="card hidden" id="screenEntry">
-      <h2 id="entryTitle">Wpisz cytat</h2>
+      <h2 id="entryTitle">Wpisz hasło</h2>
       <p class="muted" id="entrySubtitle"></p>
-      <textarea id="quoteInput" rows="3" maxlength="220" placeholder="Np. „To nie ja nacisnąłem ten przycisk...”"></textarea>
+
+      <div class="field">
+        <label class="muted" for="quoteInput">Hasło / cytat</label>
+        <textarea id="quoteInput" rows="3" maxlength="220" placeholder="Np. beng beng"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="muted" for="quoteAuthorSelect">Kto to powiedział?</label>
+        <select id="quoteAuthorSelect"></select>
+      </div>
+
       <div class="msg" id="entryMsg"></div>
       <div class="row" style="margin-top: 12px;">
         <button type="button" class="primary" id="btnSaveQuote">Zapisz i ukryj</button>
@@ -202,7 +213,7 @@
         <span class="muted" id="roundCounter">Runda 1 / 1</span>
         <button type="button" id="btnReplaySpeech">Przeczytaj ponownie</button>
       </div>
-      <div class="quote-box" id="roundQuote">...</div>
+      <div class="quote-box" id="roundQuote">🔊 Słuchaj lektora...</div>
       <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div></div>
       <p class="muted" id="voterPrompt">Głosuje: ...</p>
       <div class="grid-votes" id="votesGrid"></div>
@@ -211,7 +222,8 @@
         <button type="button" class="ok hidden" id="btnRevealAuthor">Odsłoń autora</button>
       </div>
       <div id="revealBox" class="hidden" style="margin-top: 16px;">
-        <h3 id="authorText" style="margin: 0 0 8px;"></h3>
+        <h3 id="authorText" style="margin: 0 0 4px;"></h3>
+        <p class="muted" id="submittedByText" style="margin: 0 0 8px;"></p>
         <p class="muted" id="pointsSummary"></p>
         <button type="button" class="primary" id="btnNextRound">Następna runda</button>
       </div>
@@ -222,6 +234,10 @@
       <h2>Koniec gry!</h2>
       <h3 id="winnerText" style="margin-top: 6px;"></h3>
       <div class="scores" id="finalScores"></div>
+      <div class="row" style="margin-top: 18px;">
+        <button type="button" class="ok" id="btnNewQuotes">Nowe hasła</button>
+        <button type="button" class="danger" id="btnEndGame" style="padding: 12px 18px; font-size: 1rem;">Koniec gry</button>
+      </div>
     </section>
   </div>
 
@@ -304,6 +320,7 @@
 
     function startEntryFlow() {
       state.quotesPerPlayer = Number($("quotesPerPlayer").value);
+      state.players.forEach((p) => { state.scores[p] = 0; });
       state.entryPlayerIdx = 0;
       state.entryQuoteIdx = 0;
       state.quotes = [];
@@ -313,15 +330,29 @@
     function prepareHandoff() {
       const player = state.players[state.entryPlayerIdx];
       $("handoffTitle").textContent = `Podaj telefon: ${player}`;
-      $("handoffDesc").textContent = `Cytat ${state.entryQuoteIdx + 1} z ${state.quotesPerPlayer}.`;
+      $("handoffDesc").textContent = `Hasło ${state.entryQuoteIdx + 1} z ${state.quotesPerPlayer}.`;
       showScreen("screenHandoff");
+    }
+
+    function populateAuthorSelect(currentPlayer) {
+      const select = $("quoteAuthorSelect");
+      select.innerHTML = "";
+      state.players.forEach((name) => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        select.appendChild(opt);
+      });
+      const firstOther = state.players.find((p) => p !== currentPlayer);
+      select.value = firstOther || currentPlayer;
     }
 
     function revealEntry() {
       const player = state.players[state.entryPlayerIdx];
-      $("entryTitle").textContent = `${player} — wpisz swój cytat`;
-      $("entrySubtitle").textContent = `Cytat ${state.entryQuoteIdx + 1} z ${state.quotesPerPlayer}`;
+      $("entryTitle").textContent = `${player} — wpisz hasło`;
+      $("entrySubtitle").textContent = `Hasło ${state.entryQuoteIdx + 1} z ${state.quotesPerPlayer}`;
       $("quoteInput").value = "";
+      populateAuthorSelect(player);
       $("entryMsg").textContent = "";
       showScreen("screenEntry");
       $("quoteInput").focus();
@@ -329,11 +360,19 @@
 
     function saveQuote() {
       const text = $("quoteInput").value.trim();
+      const author = $("quoteAuthorSelect").value;
+      const submittedBy = state.players[state.entryPlayerIdx];
+
       if (text.length < 2) {
-        $("entryMsg").textContent = "Wpisz trochę dłuższy tekst.";
+        $("entryMsg").textContent = "Wpisz trochę dłuższe hasło.";
         return;
       }
-      state.quotes.push({ author: state.players[state.entryPlayerIdx], text });
+      if (!author) {
+        $("entryMsg").textContent = "Wybierz, kto to powiedział.";
+        return;
+      }
+
+      state.quotes.push({ author, submittedBy, text });
       state.entryQuoteIdx++;
       if (state.entryQuoteIdx >= state.quotesPerPlayer) {
         state.entryQuoteIdx = 0;
@@ -376,13 +415,13 @@
 
       const item = state.quotes[state.roundIdx];
       $("roundCounter").textContent = `Runda ${state.roundIdx + 1} / ${state.quotes.length}`;
-      $("roundQuote").textContent = `„${item.text}”`;
+      $("roundQuote").textContent = "🔊 Słuchaj lektora...";
       state.votes = {};
       state.voterIdx = 0;
       renderVotes();
       showScreen("screenRound");
 
-      speak(item.text, () => startTimer(10));
+      speak(item.text, () => startTimer(20));
     }
 
     function renderVotes() {
@@ -445,13 +484,14 @@
         bonusText = ` Nikt nie zgadł — bonus +1 pkt dla autora!`;
       }
 
-      $("authorText").textContent = `Autor: ${item.author}`;
+      $("authorText").textContent = `Autor cytatu to ${item.author}`;
+      $("submittedByText").textContent = `– wpisane przez ${item.submittedBy}`;
       $("pointsSummary").textContent =
         (summary.length ? `Zgadli: ${summary.join(", ")}.` : "Nikt nie trafił.") + bonusText;
       $("revealBox").classList.remove("hidden");
       $("btnRevealAuthor").classList.add("hidden");
 
-      speak(`Autor to ${item.author}.`);
+      speak(`Autor cytatu to ${item.author}, wpisane przez ${item.submittedBy}.`);
     }
 
     function nextRound() {
@@ -482,6 +522,30 @@
       speak(`Koniec gry. Wygrywa ${winner}.`);
     }
 
+    function startNewQuotesRound() {
+      clearInterval(state.timerId);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.players.forEach((p) => { state.scores[p] = 0; });
+      state.quotes = [];
+      state.roundIdx = 0;
+      state.entryPlayerIdx = 0;
+      state.entryQuoteIdx = 0;
+      prepareHandoff();
+    }
+
+    function endGameCompletely() {
+      clearInterval(state.timerId);
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.players = [];
+      state.scores = {};
+      state.quotes = [];
+      state.roundIdx = 0;
+      state.entryPlayerIdx = 0;
+      state.entryQuoteIdx = 0;
+      renderPlayers();
+      showScreen("screenLobby");
+    }
+
     $("btnAddPlayer").addEventListener("click", addPlayer);
     $("playerInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") addPlayer();
@@ -489,7 +553,6 @@
     $("btnStartEntry").addEventListener("click", startEntryFlow);
     $("btnRevealEntry").addEventListener("click", revealEntry);
     $("btnSaveQuote").addEventListener("click", saveQuote);
-    $("btnConfirmVote").addEventListener("click", () => {});
     $("btnRevealAuthor").addEventListener("click", revealAuthor);
     $("btnNextRound").addEventListener("click", nextRound);
     $("btnReplaySpeech").addEventListener("click", () => {
@@ -501,15 +564,9 @@
       $("btnMute").textContent = state.muted ? "Lektor: WYŁ" : "Lektor: WŁ";
       if (state.muted && "speechSynthesis" in window) window.speechSynthesis.cancel();
     });
-    $("btnReset").addEventListener("click", () => {
-      clearInterval(state.timerId);
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      state.players = [];
-      state.scores = {};
-      state.quotes = [];
-      renderPlayers();
-      showScreen("screenLobby");
-    });
+    $("btnReset").addEventListener("click", endGameCompletely);
+    $("btnNewQuotes").addEventListener("click", startNewQuotesRound);
+    $("btnEndGame").addEventListener("click", endGameCompletely);
   </script>
 </body>
 </html>
