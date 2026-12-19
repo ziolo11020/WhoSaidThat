@@ -415,7 +415,7 @@
 
       const item = state.quotes[state.roundIdx];
       $("roundCounter").textContent = `Runda ${state.roundIdx + 1} / ${state.quotes.length}`;
-      $("roundQuote").textContent = "🔊 Słuchaj lektora...";
+      $("roundQuote").textContent = `„${item.text}”`;
       state.votes = {};
       state.voterIdx = 0;
       renderVotes();
